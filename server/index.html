@@ -38,12 +38,15 @@
     </style>
 </head>
 <body>
-    <img id="current" src="/image" alt="Current photo">
+    <img id="current" alt="Current photo">
 
     <input id="file" type="file" accept="image/*" onchange="upload()">
     <label for="file">Upload</label>
 
     <script>
+        const current = document.getElementById("current")
+        current.src = "/image?" + Date.now()
+
         async function upload() {
             const file = document.getElementById("file").files[0]
 
@@ -55,7 +58,7 @@
                 body: file
             })
 
-            document.getElementById("current").src = "/image?" + Date.now()
+            current.src = "/image?" + Date.now()
         }
     </script>
 </body>
