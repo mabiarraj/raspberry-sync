@@ -15,6 +15,25 @@
             font-family: sans-serif;
         }
 
+        #status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            font-size: 18px;
+        }
+
+        #status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #666;
+        }
+
+        #status.online #status-dot {
+            background: #22c55e;
+        }
+
         img {
             width: min(90vw, 600px);
             max-height: 65vh;
@@ -38,6 +57,11 @@
     </style>
 </head>
 <body>
+    <div id="status">
+        <span id="status-dot"></span>
+        <span id="status-text">Checking frame...</span>
+    </div>
+
     <img id="current" alt="Current photo">
 
     <input id="file" type="file" accept="image/*" onchange="upload()">
@@ -45,7 +69,23 @@
 
     <script>
         const current = document.getElementById("current")
+        const status = document.getElementById("status")
+        const statusText = document.getElementById("status-text")
+
         current.src = "/image?" + Date.now()
+
+        async function updateStatus() {
+            try {
+                const response = await fetch("/status?" + Date.now())
+                const data = await response.json()
+
+                status.classList.toggle("online", data.online)
+                statusText.textContent = data.online ? "Frame online" : "Frame offline"
+            } catch {
+                status.classList.remove("online")
+                statusText.textContent = "Frame offline"
+            }
+        }
 
         async function upload() {
             const file = document.getElementById("file").files[0]
@@ -60,6 +100,9 @@
 
             current.src = "/image?" + Date.now()
         }
+
+        updateStatus()
+        setInterval(updateStatus, 5000)
     </script>
 </body>
 </html>
