@@ -77,6 +77,11 @@
         async function updateStatus() {
             try {
                 const response = await fetch("/status?" + Date.now())
+                if (response.status === 401 || response.status === 503) {
+                    window.location.replace("/login")
+                    return
+                }
+                if (!response.ok) throw new Error("Status request failed")
                 const data = await response.json()
 
                 status.classList.toggle("online", data.online)
@@ -90,7 +95,7 @@
         async function upload() {
             const file = document.getElementById("file").files[0]
 
-            await fetch("/image", {
+            const response = await fetch("/image", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/octet-stream"
@@ -98,6 +103,14 @@
                 body: file
             })
 
+            if (response.status === 401 || response.status === 503) {
+                window.location.replace("/login")
+                return
+            }
+            if (!response.ok) {
+                alert("Upload failed. Please try again.")
+                return
+            }
             current.src = "/image?" + Date.now()
         }
 
