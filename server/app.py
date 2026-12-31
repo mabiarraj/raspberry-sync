@@ -19,7 +19,7 @@ LEGACY_HOST = "raspberry-sync-production.up.railway.app"
 
 
 def password():
-    return os.environ.get("password", "")
+    return os.environ.get("PASSWORD", "")
 
 
 def sign(expiry, secret):
